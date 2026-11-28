@@ -388,6 +388,29 @@ class TestRecentRepoBadgeMappings(unittest.TestCase):
                 self.assertIn(build_badges(name), section)
 
 
+class TestGlueAndTitoAppBadgeMappings(unittest.TestCase):
+    """Guards the badge mappings for glue, TitoDocs, titoForce and TitoMail."""
+
+    REPO_NAMES: ClassVar[tuple[str, ...]] = ("glue", "TitoDocs", "titoForce", "TitoMail")
+
+    def test_badges_do_not_fall_back_to_defaults(self):
+        for name in self.REPO_NAMES:
+            with self.subTest(repo=name):
+                badges = build_badges(name)
+                self.assertNotIn(f'alt="Field: {DEFAULT_BADGES[0]}"', badges)
+                self.assertNotIn(f'alt="Value: {DEFAULT_BADGES[1]}"', badges)
+
+    def test_readme_lists_repositories_with_mapped_badges(self):
+        readme = (Path(__file__).resolve().parents[1] / "README.md").read_text(
+            encoding="utf-8"
+        )
+        section = readme.split(SECTION_START)[1].split(SECTION_END)[0]
+        for name in self.REPO_NAMES:
+            with self.subTest(repo=name):
+                self.assertIn(f"](https://github.com/charles2ke/{name})", section)
+                self.assertIn(build_badges(name), section)
+
+
 class TestReadmeBadgesMatchMappings(unittest.TestCase):
     """Every README entry must carry the badges its REPO_BADGES mapping renders."""
 
