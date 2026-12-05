@@ -198,14 +198,14 @@ class TestLatestRepoBadgeMappings(unittest.TestCase):
                 self.assertNotIn(f'alt="Value: {DEFAULT_BADGES[1]}"', badges)
 
     def test_tito_and_titoos_have_distinct_badges(self):
-        self.assertNotEqual(build_badges("tito"), build_badges("TitoOS"))
+        self.assertNotEqual(build_badges("TITO"), build_badges("TIT-OS"))
 
     def test_readme_lists_every_mapped_repository(self):
         readme = (Path(__file__).resolve().parents[1] / "README.md").read_text(
             encoding="utf-8"
         )
         section = readme.split(SECTION_START)[1].split(SECTION_END)[0]
-        for name in ("aero", "jarvis", "tito"):
+        for name in ("Aero", "Jarvis", "TITO"):
             with self.subTest(repo=name):
                 self.assertIn(f"https://github.com/charles2ke/{name})", section)
 
@@ -354,16 +354,16 @@ class TestPixelBadgeMapping(unittest.TestCase):
 
 
 class TestRecentRepoBadgeMappings(unittest.TestCase):
-    """Guards the badge mappings for beat-it, heal, legacy, recorder and SI."""
+    """Guards the badge mappings for Beat-It, Heal, Legacy, Open-Recorder and SI."""
 
     EXPECTED: ClassVar[dict[str, tuple[str, str]]] = {
         "beat-it": ("Cancer Information", "Weekly-updated cancer research"),
         "heal": ("Wellbeing", "Small steps toward a better world"),
         "legacy": ("Digital Legacy", "Consent-first shared memories"),
-        "recorder": ("Speech Recognition", "Live thought transcription"),
+        "open-recorder": ("Speech Recognition", "Live thought transcription"),
         "si": ("AI Platforms", "Local-first AI app development"),
     }
-    REPO_NAMES: ClassVar[tuple[str, ...]] = ("beat-it", "heal", "legacy", "recorder", "SI")
+    REPO_NAMES: ClassVar[tuple[str, ...]] = ("Beat-It", "Heal", "Legacy", "Open-Recorder", "SI")
 
     def test_mappings_are_registered(self):
         for key, expected in self.EXPECTED.items():
@@ -389,9 +389,14 @@ class TestRecentRepoBadgeMappings(unittest.TestCase):
 
 
 class TestGlueAndTitoAppBadgeMappings(unittest.TestCase):
-    """Guards the badge mappings for glue, TitoDocs, titoForce and TitoMail."""
+    """Guards the badge mappings for Glue, TITO-Docs, Open-Enterprise-Force and Open-Mail."""
 
-    REPO_NAMES: ClassVar[tuple[str, ...]] = ("glue", "TitoDocs", "titoForce", "TitoMail")
+    REPO_NAMES: ClassVar[tuple[str, ...]] = (
+        "Glue",
+        "TITO-Docs",
+        "Open-Enterprise-Force",
+        "Open-Mail",
+    )
 
     def test_badges_do_not_fall_back_to_defaults(self):
         for name in self.REPO_NAMES:
@@ -428,6 +433,82 @@ class TestReadmeBadgesMatchMappings(unittest.TestCase):
             with self.subTest(repo=match.group(1)):
                 self.assertEqual(lines[index + 1].strip(), build_badges(match.group(1)))
         self.assertGreater(checked, 0)
+
+
+class TestOpenRepoBadgeMappings(unittest.TestCase):
+    """Guards the badge mappings for Open-Farming, Open-Philanthropy and Open-Workflows."""
+
+    EXPECTED: ClassVar[dict[str, tuple[str, str]]] = {
+        "open-farming": ("Organic Farming", "Beginner growing guide"),
+        "open-philanthropy": ("Philanthropy", "Pathways into giving and volunteering"),
+        "open-workflows": ("Workflow Automation", "Less repetitive manual work"),
+    }
+    REPO_NAMES: ClassVar[tuple[str, ...]] = ("Open-Farming", "Open-Philanthropy", "Open-Workflows")
+
+    def test_mappings_are_registered(self):
+        for key, expected in self.EXPECTED.items():
+            with self.subTest(repo=key):
+                self.assertEqual(REPO_BADGES.get(key), expected)
+
+    def test_readme_lists_repositories_with_mapped_badges(self):
+        readme = (Path(__file__).resolve().parents[1] / "README.md").read_text(
+            encoding="utf-8"
+        )
+        section = readme.split(SECTION_START)[1].split(SECTION_END)[0]
+        for name in self.REPO_NAMES:
+            with self.subTest(repo=name):
+                self.assertIn(f"](https://github.com/charles2ke/{name})", section)
+                self.assertIn(build_badges(name), section)
+
+
+class TestRenamedRepoBadgeMappings(unittest.TestCase):
+    """Renamed repositories keep their badges under their current names."""
+
+    REPO_NAMES: ClassVar[tuple[str, ...]] = (
+        "Open-Baby-Model",
+        "Open-Design-Patterns",
+        "Open-Enterprise-Force",
+        "Open-Mail",
+        "Open-Portfolio-Watcher",
+        "Open-Recorder",
+        "Open-Tax-Break",
+        "Open-Trading",
+        "TIT-OS",
+        "TITO-Docs",
+    )
+
+    def test_badges_do_not_fall_back_to_defaults(self):
+        for name in self.REPO_NAMES:
+            with self.subTest(repo=name):
+                badges = build_badges(name)
+                self.assertNotIn(f'alt="Field: {DEFAULT_BADGES[0]}"', badges)
+                self.assertNotIn(f'alt="Value: {DEFAULT_BADGES[1]}"', badges)
+
+    def test_readme_has_no_default_badges(self):
+        readme = (Path(__file__).resolve().parents[1] / "README.md").read_text(
+            encoding="utf-8"
+        )
+        section = readme.split(SECTION_START)[1].split(SECTION_END)[0]
+        self.assertNotIn(f'alt="Field: {DEFAULT_BADGES[0]}"', section)
+
+
+class TestProfileRepositoryIsExcluded(unittest.TestCase):
+    """The profile repository is skipped whatever the casing of its name."""
+
+    def test_profile_repository_is_skipped_case_insensitively(self):
+        repos = [
+            {
+                "full_name": f"charles2ke/{name}",
+                "name": name,
+                "html_url": f"https://github.com/charles2ke/{name}",
+                "fork": False,
+                "description": "Desc",
+            }
+            for name in ("Charles2ke", "Workout")
+        ]
+        result = build_repo_lines(repos)
+        self.assertNotIn("[Charles2ke]", result)
+        self.assertIn("[Workout]", result)
 
 
 if __name__ == "__main__":
