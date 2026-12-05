@@ -30,11 +30,9 @@ REPO_BADGES: dict[str, tuple[str, str]] = {
     "advantage": ("Insurance", "One-stop policy management"),
     "aero": ("Aerospace Engineering", "Applied flight fundamentals"),
     "agent-chaos-monkey": ("Reliability Engineering", "Safer agent failure recovery"),
-    "baby-model": ("Private AI", "Grounded personal answers"),
     "basa": ("Elder Care", "Coordinated caregiving"),
     "beat-it": ("Cancer Information", "Weekly-updated cancer research"),
     "crabs": ("Visa Appointments", "Instant slot alerts"),
-    "design-patterns": ("Software Design", "Reusable design knowledge"),
     "gitdb": ("Data Storage", "Git-backed persistence"),
     "glue": ("Stamp Collecting", "Collection preserved digitally"),
     "graphql": ("API Engineering", "Flexible data access"),
@@ -44,19 +42,24 @@ REPO_BADGES: dict[str, tuple[str, str]] = {
     "message-flow": ("Software Design", "Decoupled message handling"),
     "nakshatra": ("E-Commerce", "Streamlined online shopping"),
     "night-sky": ("Astronomy Visualisation", "Accurate sky reconstruction"),
-    "opentrading": ("FinTech", "Risk-free trading practice"),
+    "open-baby-model": ("Private AI", "Grounded personal answers"),
+    "open-design-patterns": ("Software Design", "Reusable design knowledge"),
+    "open-enterprise-force": ("CRM and Work Management", "Accountable AI agents"),
+    "open-farming": ("Organic Farming", "Beginner growing guide"),
+    "open-mail": ("Email", "Self-hosted mail in one binary"),
+    "open-philanthropy": ("Philanthropy", "Pathways into giving and volunteering"),
+    "open-portfolio-watcher": ("Investment Research", "Research-to-portfolio workflow"),
+    "open-recorder": ("Speech Recognition", "Live thought transcription"),
+    "open-tax-break": ("Taxation", "Simplified tax filing"),
+    "open-trading": ("FinTech", "Risk-free trading practice"),
+    "open-workflows": ("Workflow Automation", "Less repetitive manual work"),
     "pixel": ("Personal Media", "Private permission-controlled albums"),
     "platform-shared": ("Platform Engineering", "Reusable shared services"),
-    "portfolio-watcher": ("Investment Research", "Research-to-portfolio workflow"),
-    "recorder": ("Speech Recognition", "Live thought transcription"),
     "si": ("AI Platforms", "Local-first AI app development"),
     "social": ("Social Media", "Coordinated audience engagement"),
-    "tax-break": ("Taxation", "Simplified tax filing"),
+    "tit-os": ("Agent Platforms", "Purpose-built agent runtime"),
     "tito": ("Scheduling", "All-or-nothing group release"),
-    "titodocs": ("Collaborative Editing", "Self-hosted real-time editing"),
-    "titoforce": ("CRM and Work Management", "Accountable AI agents"),
-    "titomail": ("Email", "Self-hosted mail in one binary"),
-    "titoos": ("Agent Platforms", "Purpose-built agent runtime"),
+    "tito-docs": ("Collaborative Editing", "Self-hosted real-time editing"),
     "travel": ("Travel", "Easier trip discovery"),
     "workout": ("Health and Fitness", "Consistent training habits"),
     "x-big-brother": ("Digital Privacy", "Control over personal data"),
@@ -112,7 +115,7 @@ def build_repo_lines(repositories: list[dict[str, object]]) -> str:
 
     for repo in repositories:
         full_name = str(repo.get("full_name", ""))
-        if full_name == PROFILE_REPO or repo.get("fork"):
+        if full_name.casefold() == PROFILE_REPO.casefold() or repo.get("fork"):
             continue
 
         name = str(repo.get("name", "")).strip()
